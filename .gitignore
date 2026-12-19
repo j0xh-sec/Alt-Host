@@ -1,0 +1,12 @@
+# Rust build artifacts
+/target
+
+# Scanner output directories
+/hh_scan_output
+*_scan_output/
+
+# Editor / tooling caches
+.ruff_cache/
+.idea/
+.vscode/
+*.swp

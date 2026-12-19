@@ -114,6 +114,9 @@ mod tests {
     fn title_extracted_and_cleaned() {
         let title = regex::Regex::new(r"(?is)<title[^>]*>(.*?)</title>").unwrap();
         let tag = regex::Regex::new(r"<[^>]*>").unwrap();
-        assert_eq!(extract_title("<title>Hi <b>there</b></title>", &title, &tag), "Hi there");
+        assert_eq!(
+            extract_title("<title>Hi <b>there</b></title>", &title, &tag),
+            "Hi there"
+        );
     }
 }

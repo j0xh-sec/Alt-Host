@@ -5,7 +5,8 @@ use std::path::Path;
 use crate::scan::ScanResult;
 use crate::util;
 
-pub const CSV_HEADER: &str = "\"url\",\"http_code\",\"severity\",\"score\",\"best_mode\",\"findings\"";
+pub const CSV_HEADER: &str =
+    "\"url\",\"http_code\",\"severity\",\"score\",\"best_mode\",\"findings\"";
 
 pub fn txt_line(r: &ScanResult) -> String {
     format!(
@@ -34,7 +35,9 @@ pub fn jsonl_line(r: &ScanResult) -> String {
 }
 
 fn html_escape(s: &str) -> String {
-    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
 }
 
 /// Minimal CSV line splitter for our own quoted output (`"a","b",...`).

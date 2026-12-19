@@ -73,7 +73,10 @@ pub async fn enumerate_subdomains(domain: &str, outfile: &Path) -> Result<usize,
     tokio::fs::write(outfile, format!("{body}\n"))
         .await
         .map_err(|e| format!("write subdomains: {e}"))?;
-    ui::print(GREEN, &format!("[+] Found {} unique subdomains", found.len()));
+    ui::print(
+        GREEN,
+        &format!("[+] Found {} unique subdomains", found.len()),
+    );
     Ok(found.len())
 }
 

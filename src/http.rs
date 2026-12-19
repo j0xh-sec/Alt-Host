@@ -36,7 +36,9 @@ pub fn build_client(cfg: &Config) -> Result<Client, String> {
         builder = builder.proxy(proxy);
     }
 
-    builder.build().map_err(|e| format!("client build failed: {e}"))
+    builder
+        .build()
+        .map_err(|e| format!("client build failed: {e}"))
 }
 
 /// Header mutations applied for a given mode. Returns (name, value) pairs.
@@ -75,12 +77,7 @@ fn status_line(code: u16) -> String {
 
 /// Fetch a URL under a given mutation mode, following redirects by hand when
 /// enabled. `None` means the mode is unknown.
-pub async fn fetch(
-    client: &Client,
-    cfg: &Config,
-    url: &str,
-    mode: &str,
-) -> Option<FetchResult> {
+pub async fn fetch(client: &Client, cfg: &Config, url: &str, mode: &str) -> Option<FetchResult> {
     let headers = mode_headers(mode, &cfg.attacker_host)?;
     let method = if cfg.method == "HEAD" {
         Method::HEAD

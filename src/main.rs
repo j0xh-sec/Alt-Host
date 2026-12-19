@@ -79,16 +79,26 @@ async fn run(mut cfg: Config) -> Result<(), String> {
         cfg.attacker_host = util::generate_random_canary();
     }
 
-    ui::print(CYAN, &format!("[*] ALT HOST (Canary) : {}", cfg.attacker_host));
+    ui::print(
+        CYAN,
+        &format!("[*] ALT HOST (Canary) : {}", cfg.attacker_host),
+    );
     ui::print(
         CYAN,
         &format!(
             "[*] Proxy             : {}",
-            if cfg.proxy.is_empty() { "none" } else { &cfg.proxy }
+            if cfg.proxy.is_empty() {
+                "none"
+            } else {
+                &cfg.proxy
+            }
         ),
     );
     ui::print(CYAN, &format!("[*] Paths             : {}", cfg.paths_csv));
-    ui::print(CYAN, &format!("[*] Header modes      : {}", cfg.header_modes));
+    ui::print(
+        CYAN,
+        &format!("[*] Header modes      : {}", cfg.header_modes),
+    );
 
     let subs_file = outdir.join("subdomains.txt");
     let live_file = outdir.join("live_urls.txt");
@@ -117,7 +127,14 @@ async fn run(mut cfg: Config) -> Result<(), String> {
     ui::print(CYAN, &format!("[*] Targets           : {target_count}"));
 
     // Initialize result files.
-    init_result_files(&cfg, &results_txt, &results_csv, &results_jsonl, &potentials_txt).await?;
+    init_result_files(
+        &cfg,
+        &results_txt,
+        &results_csv,
+        &results_jsonl,
+        &potentials_txt,
+    )
+    .await?;
 
     // Build the resume skip-set from any existing results.
     let already: HashSet<String> = if cfg.resume {
@@ -154,7 +171,11 @@ async fn run(mut cfg: Config) -> Result<(), String> {
         if cfg.resume && already.contains(&target) {
             continue;
         }
-        let permit = sem.clone().acquire_owned().await.map_err(|e| e.to_string())?;
+        let permit = sem
+            .clone()
+            .acquire_owned()
+            .await
+            .map_err(|e| e.to_string())?;
         let client = client.clone();
         let cfg = cfg.clone();
         let pats = pats.clone();
@@ -208,19 +229,40 @@ async fn run(mut cfg: Config) -> Result<(), String> {
 
     if cfg.html_report {
         match report::generate_html_report(&outdir, &cfg.attacker_host) {
-            Ok(path) => ui::print(GREEN, &format!("[+] HTML Report saved locally: {}", path.display())),
+            Ok(path) => ui::print(
+                GREEN,
+                &format!("[+] HTML Report saved locally: {}", path.display()),
+            ),
             Err(e) => ui::print(RED, &format!("[-] HTML report failed: {e}")),
         }
     }
 
     ui::print(BLUE, "[*] Done");
-    ui::print(GREEN, &format!("[+] Results TXT   : {}", results_txt.display()));
-    ui::print(GREEN, &format!("[+] Results CSV   : {}", results_csv.display()));
-    ui::print(GREEN, &format!("[+] Results JSONL : {}", results_jsonl.display()));
-    ui::print(GREEN, &format!("[+] Potentials    : {}", potentials_txt.display()));
-    ui::print(GREEN, &format!("[+] Evidence dir  : {}", evidence_dir.display()));
+    ui::print(
+        GREEN,
+        &format!("[+] Results TXT   : {}", results_txt.display()),
+    );
+    ui::print(
+        GREEN,
+        &format!("[+] Results CSV   : {}", results_csv.display()),
+    );
+    ui::print(
+        GREEN,
+        &format!("[+] Results JSONL : {}", results_jsonl.display()),
+    );
+    ui::print(
+        GREEN,
+        &format!("[+] Potentials    : {}", potentials_txt.display()),
+    );
+    ui::print(
+        GREEN,
+        &format!("[+] Evidence dir  : {}", evidence_dir.display()),
+    );
     ui::print(GREEN, &format!("[+] Raw dir       : {}", raw_dir.display()));
-    ui::print(GREEN, &format!("[+] All output saved locally in: {}", outdir.display()));
+    ui::print(
+        GREEN,
+        &format!("[+] All output saved locally in: {}", outdir.display()),
+    );
     Ok(())
 }
 
@@ -234,7 +276,9 @@ async fn init_result_files(
     let map_err = |e: std::io::Error| e.to_string();
     if !cfg.resume {
         tokio::fs::write(results_txt, "").await.map_err(map_err)?;
-        tokio::fs::write(potentials_txt, "").await.map_err(map_err)?;
+        tokio::fs::write(potentials_txt, "")
+            .await
+            .map_err(map_err)?;
         tokio::fs::write(results_csv, format!("{}\n", report::CSV_HEADER))
             .await
             .map_err(map_err)?;
@@ -263,7 +307,13 @@ fn write_and_print_results(
     total: usize,
 ) -> Result<(), String> {
     use std::fs::OpenOptions;
-    let open = |p: &Path| OpenOptions::new().create(true).append(true).open(p).map_err(|e| e.to_string());
+    let open = |p: &Path| {
+        OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(p)
+            .map_err(|e| e.to_string())
+    };
     let mut txt = open(results_txt)?;
     let mut csv = open(results_csv)?;
     let mut jsonl = open(results_jsonl)?;
@@ -280,7 +330,10 @@ fn write_and_print_results(
 
         let n = i + 1;
         if r.severity == "clean" {
-            ui::print(GREEN, &format!("[+] [{n}/{total}] {} [{}] clean", r.url, r.code));
+            ui::print(
+                GREEN,
+                &format!("[+] [{n}/{total}] {} [{}] clean", r.url, r.code),
+            );
         } else {
             ui::print(
                 RED,

@@ -1,6 +1,6 @@
 [package]
 name = "althost"
-version = "0.2.0"
+version = "0.1.0"
 edition = "2021"
 rust-version = "1.80"
 description = "Advanced Host Header Injection & cache-poisoning signal scanner"
@@ -10,6 +10,7 @@ repository = "https://github.com/j0xh-sec/Alt-Host"
 readme = "README.md"
 keywords = ["security", "bugbounty", "host-header", "scanner", "cache-poisoning"]
 categories = ["command-line-utilities"]
+exclude = ["/.github"]
 
 [[bin]]
 name = "althost"

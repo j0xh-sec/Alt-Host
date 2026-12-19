@@ -161,7 +161,11 @@ pub fn collect_findings(
     if has_prefix(&findings, &["auth_surface"])
         && has_prefix(
             &findings,
-            &["redirect_poisoning", "absolute_url_poisoning", "header_reflection"],
+            &[
+                "redirect_poisoning",
+                "absolute_url_poisoning",
+                "header_reflection",
+            ],
         )
     {
         findings.push(format!("reset_poisoning_candidate:{mode}"));
@@ -229,8 +233,11 @@ pub async fn scan_target(
 
         if severity != "clean" || cfg.keep_clean {
             let safe = util::safe_name(&format!("{target_url}__{mode}"));
-            let _ = tokio::fs::write(raw_dir.join(format!("{safe}.headers.txt")), &test.raw_headers)
-                .await;
+            let _ = tokio::fs::write(
+                raw_dir.join(format!("{safe}.headers.txt")),
+                &test.raw_headers,
+            )
+            .await;
             let _ = tokio::fs::write(raw_dir.join(format!("{safe}.body.txt")), &test.body).await;
             evidence::write_evidence(
                 &evidence_dir.join(format!("{safe}.evidence.txt")),
@@ -249,9 +256,11 @@ pub async fn scan_target(
 
     if cfg.keep_clean {
         let bsafe = util::safe_name(&format!("{target_url}__baseline"));
-        let _ =
-            tokio::fs::write(raw_dir.join(format!("{bsafe}.headers.txt")), &baseline.raw_headers)
-                .await;
+        let _ = tokio::fs::write(
+            raw_dir.join(format!("{bsafe}.headers.txt")),
+            &baseline.raw_headers,
+        )
+        .await;
         let _ = tokio::fs::write(raw_dir.join(format!("{bsafe}.body.txt")), &baseline.body).await;
     }
 
@@ -288,8 +297,16 @@ mod tests {
     #[test]
     fn identical_responses_are_clean() {
         let p = Patterns::new("canary.evil.test");
-        let base = fr(200, "HTTP/1.1 200\r\ncontent-length: 10\r\n", "<html>ok</html>");
-        let test = fr(200, "HTTP/1.1 200\r\ncontent-length: 10\r\n", "<html>ok</html>");
+        let base = fr(
+            200,
+            "HTTP/1.1 200\r\ncontent-length: 10\r\n",
+            "<html>ok</html>",
+        );
+        let test = fr(
+            200,
+            "HTTP/1.1 200\r\ncontent-length: 10\r\n",
+            "<html>ok</html>",
+        );
         let (sev, score, _) = collect_findings(&base, &test, &p, "canary.evil.test", "host");
         assert_eq!(score, 0);
         assert_eq!(sev, "clean");
@@ -320,7 +337,11 @@ mod tests {
     #[test]
     fn redirect_location_poisoning_detected() {
         let p = Patterns::new("canary.evil.test");
-        let base = fr(302, "HTTP/1.1 302\r\nlocation: https://real.test/dash\r\n", "");
+        let base = fr(
+            302,
+            "HTTP/1.1 302\r\nlocation: https://real.test/dash\r\n",
+            "",
+        );
         let test = fr(
             302,
             "HTTP/1.1 302\r\nlocation: https://canary.evil.test/dash\r\n",
